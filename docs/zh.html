@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="H-Mem+ 从片段摘要和原始对话窗口两路召回候选，在给定的上下文预算内为长期对话问答筛选证据。">
+  <meta name="citation_title" content="H-Mem+: Source-Augmented Hierarchical Memory for Budgeted Evidence Matching">
+  <meta name="citation_author" content="Shaoning Zeng">
+  <meta name="citation_author" content="Wen Huang">
+  <meta name="citation_author" content="Haoran Sun">
+  <meta name="citation_author" content="Jianhang Zhou">
+  <meta name="citation_author" content="Bob Zhang">
+  <meta name="citation_author" content="Yong Xu">
+  <meta name="citation_pdf_url" content="https://arxiv.org/pdf/2611.40299">
+  <title>H-Mem+: Source-Augmented Hierarchical Memory for Budgeted Evidence Matching</title>
+  <link rel="alternate" hreflang="en" href="index.html">
+  <link rel="alternate" hreflang="zh-CN" href="zh.html">
+  <link rel="alternate" hreflang="x-default" href="index.html">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body id="top">
+  <a class="skip-link" href="#main">跳转到正文</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="#top" aria-label="H-Mem+，返回页首">H-Mem+</a>
+      <div class="header-controls">
+        <nav class="section-nav" aria-label="页内导航">
+          <a href="#abstract">摘要</a>
+          <a href="#method">方法</a>
+          <a href="#results">实验结果</a>
+          <a href="#citation">引用</a>
+        </nav>
+        <details class="language-menu">
+          <summary aria-label="切换语言" title="切换语言">
+            <svg aria-hidden="true" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2.5 6h12M8.5 3.5V6M12 6c-.6 5-4 8.8-9 11M5 8.5c1.1 2.8 3.2 5.1 6 6.7"/>
+              <path d="m13 20.5 4-9 4 9M14.5 17h5"/>
+            </svg>
+          </summary>
+          <nav class="language-nav" aria-label="切换语言">
+            <a href="index.html" hreflang="en" lang="en">English</a>
+            <a href="zh.html" hreflang="zh-CN" lang="zh-CN" aria-current="page">简体中文</a>
+          </nav>
+        </details>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="shell hero">
+      <h1 lang="en">H-Mem+: Source-Augmented Hierarchical Memory for Budgeted Evidence Matching</h1>
+      <ul class="authors" aria-label="作者">
+        <li>Shaoning Zeng</li>
+        <li>Wen Huang</li>
+        <li>Haoran Sun</li><li>Jianhang Zhou</li><li>Bob Zhang</li><li>Yong Xu</li>
+      </ul>
+      <p class="fine-print">Shaoning Zeng 和 Wen Huang 对本研究贡献相同，为共同第一作者。</p>
+      <div class="actions">
+        <a class="button primary" href="https://arxiv.org/abs/2611.40299"><span class="document-icon" aria-hidden="true"></span> 阅读论文（arXiv）</a>
+        <a class="button secondary" href="https://github.com/UESTC-HZ/H-Mem"><img src="assets/github-mark.svg" width="16" height="16" alt=""> 代码仓库</a>
+      </div>
+    </div>
+
+    <dl class="shell stat-strip" aria-label="LoCoMo10 主要实验结果">
+      <div>
+        <dt>LoCoMo10 事实题 F1</dt>
+        <dd class="stat-value">0.5995</dd>
+        <dd class="stat-note">1,540 道事实题 · HiGMem 的 F1 为 0.5094</dd>
+      </div>
+      <div>
+        <dt>在线 API token 降幅</dt>
+        <dd class="stat-value">95.04<span>%</span></dd>
+        <dd class="stat-note">在方法开发所用的 conv-26 中选取 50 道题，与 HiGMem 配对比较。仅统计在线检索和答案生成。</dd>
+      </div>
+      <div>
+        <dt>移除原始对话窗口检索后的事实题 F1 变化</dt>
+        <dd class="stat-value">−4.90 <span>个百分点</span></dd>
+        <dd class="stat-note">180 道题，来自九段未参与方法开发的对话</dd>
+      </div>
+    </dl>
+
+    <section id="abstract" class="shell section split-section" aria-labelledby="abstract-title">
+      <div>
+        <h2 id="abstract-title">摘要</h2>
+      </div>
+      <div class="prose">
+        <p>长期对话问答有时需要整合多个会话中的证据，相关性得分最高的记录也可能不足以作答。H-Mem+ 从片段摘要和原始对话窗口两路召回候选，经本地交叉编码器重排后，选取候选关联的原始对话轮次构建证据上下文。上下文长度上限为 2,048 个 WordPiece 子词，使用 BERT 分词器计数。</p>
+        <p>论文在特定假设下推导了祖先索引信息保留率的上界和分层路由的近似界，并区分两类证据遗漏：候选阶段未能召回，以及召回后因重排截断或预算限制未纳入上下文。答题质量在 LoCoMo10 的全部 1,986 道题上评测，在线 API token 用量在固定样本上逐题配对比较。</p>
+      </div>
+    </section>
+
+    <section id="method" class="section tinted" aria-labelledby="method-title">
+      <div class="shell">
+        <h2 id="method-title">方法</h2>
+        <figure class="paper-figure">
+          <a class="figure-link" href="assets/architecture.png">
+            <img src="assets/architecture.png" width="2158" height="1027" loading="lazy" alt="查看架构原图。左图为 H-Mem 的四层索引及分层路由，右图为 H-Mem+ 的双路召回、重排与证据上下文构建流程。">
+          </a>
+        </figure>
+        <ol class="method-steps">
+          <li><h3>候选召回</h3><p>对片段摘要分别执行稠密向量检索和基于逆文档频率（IDF）的词项匹配，各取前 50 条结果。原始对话窗口独立按词项匹配召回前 50 条，再与摘要检索结果合并。每个窗口以一轮对话为中心，最多纳入同一会话中紧邻它的前后各一轮。</p></li>
+          <li><h3>交叉编码器重排</h3><p>本地 MiniLM 交叉编码器联合编码问题与候选文档，为每对输入计算相关性得分。后续只处理重排结果的前 10 条。</p></li>
+          <li><h3>构建证据上下文</h3><p>按重排顺序尝试加入候选关联的原始对话轮次。合并时去重，保留会话日期、说话者和来源标识，并按时间排序。加入后若超过 2,048 个 WordPiece 子词，就跳过该候选。</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="theory" class="shell section split-section" aria-labelledby="theory-title">
+      <div>
+        <h2 id="theory-title">理论分析</h2>
+      </div>
+      <dl class="theory-list">
+        <div><dt>祖先索引信息保留率</dt><dd>在确定性聚合条件下，相邻两层的信息保留率等于粗粒度索引与细粒度索引的熵之比。细粒度索引均匀分布时，可用两层节点数的对数之比给出上界。</dd></div>
+        <div><dt>分层路由的近似界</dt><dd>用节点得分估计其子树中的最大相似度。若每一层都有适用于该层所有节点和查询的误差上界，路由结果的相似度与全局最大值之差至多为各层误差上界之和的两倍。证据集合的覆盖程度需用集合召回率单独衡量。</dd></div>
+        <div><dt>路由深度</dt><dd>在分支数固定的平衡树模型中，用严格凸的代理目标函数权衡入口层相似度计算开销、逐层路由开销和索引信息损失。</dd></div>
+        <div><dt>更新稳定性</dt><dd>父节点对各子节点的标量权重取等权平均。每次更新仅涉及少数子节点时，权重改变量的上界沿层级向上逐层衰减。</dd></div>
+      </dl>
+    </section>
+
+    <section id="results" class="section tinted" aria-labelledby="results-title">
+      <div class="shell">
+        <h2 id="results-title">LoCoMo10 实验结果</h2>
+        <div class="result-grid">
+          <article class="result-card" aria-labelledby="quality-title">
+            <h3 id="quality-title">各类事实题 F1</h3>
+            <p class="fine-print">10 段对话 · 1,986 道题 · DeepSeek-V4.1-Flash-1017</p>
+            <dl class="metric-bars" aria-label="H-Mem+ 各类事实题的 F1 分数">
+              <div><dt>单跳</dt><dd><span class="track" aria-hidden="true"><span style="--score:68.87%"></span></span><b>0.6887</b></dd></div>
+              <div><dt>时间推理</dt><dd><span class="track" aria-hidden="true"><span style="--score:58.77%"></span></span><b>0.5877</b></dd></div>
+              <div><dt>多跳</dt><dd><span class="track" aria-hidden="true"><span style="--score:43.48%"></span></span><b>0.4348</b></dd></div>
+              <div><dt>开放域</dt><dd><span class="track" aria-hidden="true"><span style="--score:34.18%"></span></span><b>0.3418</b></dd></div>
+            </dl>
+            <p class="fine-print">事实题 BLEU-1 为 0.6387。对抗题正确拒答率为 75.11%（335/446）。</p>
+          </article>
+
+          <article class="result-card" aria-labelledby="cost-title">
+            <h3 id="cost-title">在线 API token 用量</h3>
+            <p class="fine-print">在 conv-26 中固定抽取 50 道题进行配对比较</p>
+            <dl class="metric-bars" aria-label="各系统的在线 API token 总量">
+              <div><dt>H-Mem+</dt><dd><span class="track" aria-hidden="true"><span style="--score:4.95545%"></span></span><b>61,467</b></dd></div>
+              <div><dt>HiGMem</dt><dd><span class="track muted" aria-hidden="true"><span style="--score:100%"></span></span><b>1,240,392</b></dd></div>
+            </dl>
+            <p class="fine-print">累计在线检索和答案生成所用的输入、输出 token，排除记忆构建和本地计算。样本中有 40 道事实题，H-Mem+ 和 HiGMem 的 F1 分别为 0.4695 和 0.3911。A-Mem 在同一组 50 道题上使用了 51,357 个 token。</p>
+          </article>
+        </div>
+
+        <details class="result-details">
+          <summary>全量评测表</summary>
+          <div class="table-scroll" role="region" aria-label="全量评测表，可横向滚动" tabindex="0">
+            <table>
+              <caption>LoCoMo10 全量评测（DeepSeek-V4.1-Flash-1017）</caption>
+              <thead><tr><th scope="col">系统</th><th scope="col">题数</th><th scope="col">单跳</th><th scope="col">多跳</th><th scope="col">时间推理</th><th scope="col">开放域</th><th scope="col">事实题 F1</th><th scope="col">BLEU-1</th><th scope="col">对抗题正确拒答</th></tr></thead>
+              <tbody>
+                <tr class="selected"><th scope="row">H-Mem+</th><td>1,986</td><td>0.6887</td><td>0.4348</td><td>0.5877</td><td>0.3418</td><td>0.5995</td><td>0.6387</td><td>335/446</td></tr>
+                <tr><th scope="row">HiGMem</th><td>1,986</td><td>0.5417</td><td>0.4479</td><td>0.5777</td><td>0.1792</td><td>0.5094</td><td>0.5533</td><td>328/446</td></tr>
+                <tr><th scope="row">ReadAgent</th><td>1,986</td><td>0.4618</td><td>0.3166</td><td>0.3076</td><td>0.2508</td><td>0.3899</td><td>0.3229</td><td>216/446</td></tr>
+                <tr><th scope="row">LoCoMo</th><td>1,986</td><td>0.4791</td><td>0.3185</td><td>0.2339</td><td>0.1717</td><td>0.3794</td><td>0.3020</td><td>357/446</td></tr>
+                <tr><th scope="row">MemFit</th><td>1,986</td><td>0.4509</td><td>0.2175</td><td>0.3782</td><td>0.1726</td><td>0.3757</td><td>0.4150</td><td>248/446</td></tr>
+                <tr><th scope="row">MemoryBank</th><td>1,986</td><td>0.3645</td><td>0.2562</td><td>0.1751</td><td>0.1215</td><td>0.2900</td><td>0.2380</td><td>351/446</td></tr>
+                <tr><th scope="row">A-Mem</th><td>1,986</td><td>0.3118</td><td>0.2103</td><td>0.2562</td><td>0.1646</td><td>0.2725</td><td>0.3049</td><td>288/446</td></tr>
+                <tr><th scope="row">H-Mem</th><td>1,986</td><td>0.1207</td><td>0.0803</td><td>0.0749</td><td>0.0909</td><td>0.1019</td><td>0.0757</td><td>396/446</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="fine-print detail-note">未成功作答的题目计 0 分。各系统的记忆构建流程和失败恢复策略有所不同。</p>
+        </details>
+
+        <details class="result-details">
+          <summary>分对话 F1 与 token 用量</summary>
+          <div class="detail-figures">
+            <figure class="paper-figure">
+              <a class="figure-link" href="assets/accuracy.png">
+                <img src="assets/accuracy.png" width="1397" height="538" loading="lazy" alt="查看答题质量原图。左图按对话比较事实题 F1。右图在 conv-26 的 152 道事实题上逐一对比 H-Mem+ 与各基线，统计 H-Mem+ 得分更高、持平和更低的题数。">
+              </a>
+            </figure>
+            <figure class="paper-figure">
+              <a class="figure-link" href="assets/tokens.png">
+                <img src="assets/tokens.png" width="1358" height="608" loading="lazy" alt="查看 token 用量原图。左图给出 50 道配对题的 token 用量累积分布。右图比较 40 道事实题上 HiGMem 与 H-Mem+ 的逐题 token 用量比，以及 H-Mem+ 相对 HiGMem 的 F1 差值。">
+              </a>
+              <figcaption>H-Mem 的曲线仅统计答案生成阶段的 token。</figcaption>
+            </figure>
+          </div>
+        </details>
+
+        <section class="evaluation-note" aria-labelledby="ablation-title">
+          <h3 id="ablation-title">受控消融实验</h3>
+          <table class="ablation-table">
+            <caption>180 道题，来自九段未参与方法开发的对话</caption>
+            <thead><tr><th scope="col">消融设置</th><th scope="col">事实题 F1 变化（百分点）</th><th scope="col">配对 95% 置信区间</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">移除原始对话窗口检索</th><td>−4.90</td><td>[−8.64, −0.63]</td></tr>
+              <tr><th scope="row">用加权倒数排名融合（RRF）替代交叉编码器重排</th><td>−11.24</td><td>[−17.23, −5.78]</td></tr>
+            </tbody>
+          </table>
+        </section>
+      </div>
+    </section>
+
+    <section id="citation" class="shell section split-section" aria-labelledby="citation-title">
+      <div>
+        <h2 id="citation-title">引用</h2>
+      </div>
+      <div class="citation-box">
+        <div class="citation-bar">
+          <div class="citation-actions">
+            <a id="download-citation" href="assets/h-mem-plus.bib" download="h-mem-plus.bib">下载 BibTeX</a>
+            <button id="copy-citation" type="button" data-copied="已复制到剪贴板。" data-selected="已选中引用条目，请按复制快捷键。" aria-label="复制 BibTeX" hidden>复制</button>
+          </div>
+        </div>
+        <pre id="citation-text" lang="en"><code>@misc{zeng-hmem-plus,
+  author = {Zeng, Shaoning and Huang, Wen and Sun, Haoran and
+            Zhou, Jianhang and Zhang, Bob and Xu, Yong},
+  title  = {{H-Mem+}: Source-Augmented Hierarchical Memory for
+            Budgeted Evidence Matching},
+  year          = {2026},
+  eprint        = {2611.40299},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.AI},
+  url           = {https://arxiv.org/abs/2611.40299}
+}</code></pre>
+        <p id="copy-status" class="copy-status" role="status"></p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="shell footer-inner"><a href="#top">返回顶部</a></div>
+  </footer>
+  <script src="script.js" defer></script>
+</body>
+</html>

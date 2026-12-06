@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="H-Mem+ combines hierarchical summaries and original dialogue windows to retrieve evidence within a fixed context budget.">
+  <meta name="citation_title" content="H-Mem+: Source-Augmented Hierarchical Memory for Budgeted Evidence Matching">
+  <meta name="citation_author" content="Shaoning Zeng">
+  <meta name="citation_author" content="Wen Huang">
+  <meta name="citation_author" content="Haoran Sun">
+  <meta name="citation_author" content="Jianhang Zhou">
+  <meta name="citation_author" content="Bob Zhang">
+  <meta name="citation_author" content="Yong Xu">
+  <meta name="citation_pdf_url" content="https://arxiv.org/pdf/2611.40299">
+  <title>H-Mem+: Source-Augmented Hierarchical Memory for Budgeted Evidence Matching</title>
+  <link rel="alternate" hreflang="en" href="index.html">
+  <link rel="alternate" hreflang="zh-CN" href="zh.html">
+  <link rel="alternate" hreflang="x-default" href="index.html">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body id="top">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="#top" aria-label="H-Mem+ home">H-Mem+</a>
+      <div class="header-controls">
+        <nav class="section-nav" aria-label="On this page">
+          <a href="#abstract">Abstract</a>
+          <a href="#method">Method</a>
+          <a href="#results">Results</a>
+          <a href="#citation">Citation</a>
+        </nav>
+        <details class="language-menu">
+          <summary aria-label="Change language" title="Change language">
+            <svg aria-hidden="true" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2.5 6h12M8.5 3.5V6M12 6c-.6 5-4 8.8-9 11M5 8.5c1.1 2.8 3.2 5.1 6 6.7"/>
+              <path d="m13 20.5 4-9 4 9M14.5 17h5"/>
+            </svg>
+          </summary>
+          <nav class="language-nav" aria-label="Language">
+            <a href="index.html" hreflang="en" lang="en" aria-current="page">English</a>
+            <a href="zh.html" hreflang="zh-CN" lang="zh-CN">简体中文</a>
+          </nav>
+        </details>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="shell hero">
+      <h1>H-Mem+: Source-Augmented Hierarchical Memory for Budgeted Evidence Matching</h1>
+      <ul class="authors" aria-label="Authors">
+        <li>Shaoning Zeng</li>
+        <li>Wen Huang</li>
+        <li>Haoran Sun</li><li>Jianhang Zhou</li><li>Bob Zhang</li><li>Yong Xu</li>
+      </ul>
+      <p class="fine-print">Shaoning Zeng and Wen Huang contributed equally to this work and share first authorship.</p>
+      <div class="actions">
+        <a class="button primary" href="https://arxiv.org/abs/2611.40299"><span class="document-icon" aria-hidden="true"></span> Read paper (arXiv)</a>
+        <a class="button secondary" href="https://github.com/UESTC-HZ/H-Mem"><img src="assets/github-mark.svg" width="16" height="16" alt=""> Code repository</a>
+      </div>
+    </div>
+
+    <dl class="shell stat-strip" aria-label="Selected LoCoMo10 results">
+      <div>
+        <dt>LoCoMo10 factual F1</dt>
+        <dd class="stat-value">0.5995</dd>
+        <dd class="stat-note">1,540 factual questions · HiGMem 0.5094</dd>
+      </div>
+      <div>
+        <dt>Fewer online API tokens</dt>
+        <dd class="stat-value">95.04<span>%</span></dd>
+        <dd class="stat-note">vs. HiGMem · 50 paired questions from development dialogue conv-26. Retrieval and answers only.</dd>
+      </div>
+      <div>
+        <dt>Factual F1 change without raw-window retrieval</dt>
+        <dd class="stat-value">−4.90 <span>pp</span></dd>
+        <dd class="stat-note">180 questions from nine non-development dialogues</dd>
+      </div>
+    </dl>
+
+    <section id="abstract" class="shell section split-section" aria-labelledby="abstract-title">
+      <div>
+        <h2 id="abstract-title">Abstract</h2>
+      </div>
+      <div class="prose">
+        <p>Long-term dialogue question answering can require several source records scattered across sessions. The highest-scoring record may cover only part of the answer. H-Mem+ combines candidates from episode summaries and original dialogue windows, scores them with a local cross-encoder, and packs their linked source turns into a fixed context of 2,048 BERT wordpieces.</p>
+        <p>The analysis derives conditional bounds for ancestor-index retention and hierarchical routing and distinguishes missed candidates from sources omitted during ranking or packing. The evaluation measures answer quality on all 1,986 LoCoMo10 questions and separately compares online API usage on fixed paired samples.</p>
+      </div>
+    </section>
+
+    <section id="method" class="section tinted" aria-labelledby="method-title">
+      <div class="shell">
+        <h2 id="method-title">Method</h2>
+        <figure class="paper-figure">
+          <a class="figure-link" href="assets/architecture.png" aria-label="Open full-size architecture figure">
+            <img src="assets/architecture.png" width="2158" height="1027" loading="lazy" alt="The inherited four-level H-Mem index and the H-Mem+ pipeline, with summary and original-turn candidates joining before reranking and source packing.">
+          </a>
+        </figure>
+        <ol class="method-steps">
+          <li><h3>Retrieve candidates</h3><p>Combine top-50 dense and top-50 lexical episode-summary hits with top-50 lexical dialogue windows. Each window includes immediate neighboring turns from the same session.</p></li>
+          <li><h3>Rerank locally</h3><p>A MiniLM cross-encoder scores each candidate jointly with the question. The packing pass considers the ten highest-ranked candidates.</p></li>
+          <li><h3>Pack original turns</h3><p>Deduplicate linked turns and keep their dates, speakers, and source identifiers. Admit a candidate’s turns if the chronological context stays within 2,048 BERT wordpieces.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="theory" class="shell section split-section" aria-labelledby="theory-title">
+      <div>
+        <h2 id="theory-title">Theory</h2>
+      </div>
+      <dl class="theory-list">
+        <div><dt>Ancestor-index retention</dt><dd>The retained information is the entropy of the ancestor identifier. Count-based bounds use uniform occupancy at the finer level.</dd></div>
+        <div><dt>Hierarchical routing</dt><dd>Under bounded subtree-envelope error, the best-score gap is at most twice the sum of the per-level errors. Covering every required source is a separate objective.</dd></div>
+        <div><dt>Routing depth</dt><dd>For the balanced routing model, a strictly convex surrogate trades off entry scoring against per-level work and an index-loss penalty.</dd></div>
+        <div><dt>Update stability</dt><dd>With uniform averaging and minority changes, the maximum scalar change contracts toward coarser levels. The result concerns the specified averaging model.</dd></div>
+      </dl>
+    </section>
+
+    <section id="results" class="section tinted" aria-labelledby="results-title">
+      <div class="shell">
+        <h2 id="results-title">Results on LoCoMo10</h2>
+        <div class="result-grid">
+          <article class="result-card" aria-labelledby="quality-title">
+            <h3 id="quality-title">Factual F1 by question type</h3>
+            <p class="fine-print">1,986 questions across 10 dialogues · DeepSeek-V4.1-Flash-1017</p>
+            <dl class="metric-bars" aria-label="H-Mem+ factual F1 by question type">
+              <div><dt>Single-hop</dt><dd><span class="track" aria-hidden="true"><span style="--score:68.87%"></span></span><b>0.6887</b></dd></div>
+              <div><dt>Temporal</dt><dd><span class="track" aria-hidden="true"><span style="--score:58.77%"></span></span><b>0.5877</b></dd></div>
+              <div><dt>Multi-hop</dt><dd><span class="track" aria-hidden="true"><span style="--score:43.48%"></span></span><b>0.4348</b></dd></div>
+              <div><dt>Open-domain</dt><dd><span class="track" aria-hidden="true"><span style="--score:34.18%"></span></span><b>0.3418</b></dd></div>
+            </dl>
+            <p class="fine-print">Factual BLEU-1 0.6387 · Correct refusals 335/446 (75.11%)</p>
+          </article>
+
+          <article class="result-card" aria-labelledby="cost-title">
+            <h3 id="cost-title">Online API tokens</h3>
+            <p class="fine-print">50 paired questions from development dialogue conv-26</p>
+            <dl class="metric-bars" aria-label="Total online API tokens by system">
+              <div><dt>H-Mem+</dt><dd><span class="track" aria-hidden="true"><span style="--score:4.95545%"></span></span><b>61,467</b></dd></div>
+              <div><dt>HiGMem</dt><dd><span class="track muted" aria-hidden="true"><span style="--score:100%"></span></span><b>1,240,392</b></dd></div>
+            </dl>
+            <p class="fine-print">Retrieval and answer tokens, excluding memory construction and local computation. F1 on the 40 factual questions was 0.4695 vs. HiGMem’s 0.3911. A-Mem used 51,357 tokens.</p>
+          </article>
+        </div>
+
+        <details class="result-details">
+          <summary>Full benchmark table</summary>
+          <div class="table-scroll" role="region" aria-label="Full benchmark table, horizontally scrollable" tabindex="0">
+            <table>
+              <caption>Ten-dialogue results with DeepSeek-V4.1-Flash-1017</caption>
+              <thead><tr><th scope="col">System</th><th scope="col">Questions</th><th scope="col">Single-hop</th><th scope="col">Multi-hop</th><th scope="col">Temporal</th><th scope="col">Open-domain</th><th scope="col">Factual F1</th><th scope="col">BLEU-1</th><th scope="col">Correct refusal</th></tr></thead>
+              <tbody>
+                <tr class="selected"><th scope="row">H-Mem+</th><td>1,986</td><td>0.6887</td><td>0.4348</td><td>0.5877</td><td>0.3418</td><td>0.5995</td><td>0.6387</td><td>335/446</td></tr>
+                <tr><th scope="row">HiGMem</th><td>1,986</td><td>0.5417</td><td>0.4479</td><td>0.5777</td><td>0.1792</td><td>0.5094</td><td>0.5533</td><td>328/446</td></tr>
+                <tr><th scope="row">ReadAgent</th><td>1,986</td><td>0.4618</td><td>0.3166</td><td>0.3076</td><td>0.2508</td><td>0.3899</td><td>0.3229</td><td>216/446</td></tr>
+                <tr><th scope="row">LoCoMo</th><td>1,986</td><td>0.4791</td><td>0.3185</td><td>0.2339</td><td>0.1717</td><td>0.3794</td><td>0.3020</td><td>357/446</td></tr>
+                <tr><th scope="row">MemFit</th><td>1,986</td><td>0.4509</td><td>0.2175</td><td>0.3782</td><td>0.1726</td><td>0.3757</td><td>0.4150</td><td>248/446</td></tr>
+                <tr><th scope="row">MemoryBank</th><td>1,986</td><td>0.3645</td><td>0.2562</td><td>0.1751</td><td>0.1215</td><td>0.2900</td><td>0.2380</td><td>351/446</td></tr>
+                <tr><th scope="row">A-Mem</th><td>1,986</td><td>0.3118</td><td>0.2103</td><td>0.2562</td><td>0.1646</td><td>0.2725</td><td>0.3049</td><td>288/446</td></tr>
+                <tr><th scope="row">H-Mem</th><td>1,986</td><td>0.1207</td><td>0.0803</td><td>0.0749</td><td>0.0909</td><td>0.1019</td><td>0.0757</td><td>396/446</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="fine-print detail-note">Failures count as zero. Construction and recovery settings varied by integration.</p>
+        </details>
+
+        <details class="result-details">
+          <summary>Accuracy and token distributions</summary>
+          <div class="detail-figures">
+            <figure class="paper-figure">
+              <a class="figure-link" href="assets/accuracy.png" aria-label="Open full-size accuracy figure">
+                <img src="assets/accuracy.png" width="1397" height="538" loading="lazy" alt="Factual F1 by conversation and counts of higher, equal, and lower H-Mem+ F1 on 152 factual conv-26 questions.">
+              </a>
+            </figure>
+            <figure class="paper-figure">
+              <a class="figure-link" href="assets/tokens.png" aria-label="Open full-size token figure">
+                <img src="assets/tokens.png" width="1358" height="608" loading="lazy" alt="Cumulative token distributions across the 50 sampled questions and paired token ratios and F1 differences for the 40 factual questions.">
+              </a>
+              <figcaption>H-Mem counts answer tokens only.</figcaption>
+            </figure>
+          </div>
+        </details>
+
+        <section class="evaluation-note" aria-labelledby="ablation-title">
+          <h3 id="ablation-title">Controlled ablations</h3>
+          <table class="ablation-table">
+            <caption>180 questions from nine non-development dialogues</caption>
+            <thead><tr><th scope="col">Change from H-Mem+</th><th scope="col">Δ F1 (pp)</th><th scope="col">Paired 95% CI</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Remove raw-window retrieval</th><td>−4.90</td><td>[−8.64, −0.63]</td></tr>
+              <tr><th scope="row">Replace cross-encoder with weighted RRF</th><td>−11.24</td><td>[−17.23, −5.78]</td></tr>
+            </tbody>
+          </table>
+        </section>
+      </div>
+    </section>
+
+    <section id="citation" class="shell section split-section" aria-labelledby="citation-title">
+      <div>
+        <h2 id="citation-title">Citation</h2>
+      </div>
+      <div class="citation-box">
+        <div class="citation-bar">
+          <div class="citation-actions">
+            <a id="download-citation" href="assets/h-mem-plus.bib" download="h-mem-plus.bib">Download .bib</a>
+            <button id="copy-citation" type="button" data-copied="BibTeX copied." data-selected="BibTeX selected. Use your copy shortcut." hidden>Copy</button>
+          </div>
+        </div>
+        <pre id="citation-text" lang="en"><code>@misc{zeng-hmem-plus,
+  author = {Zeng, Shaoning and Huang, Wen and Sun, Haoran and
+            Zhou, Jianhang and Zhang, Bob and Xu, Yong},
+  title  = {{H-Mem+}: Source-Augmented Hierarchical Memory for
+            Budgeted Evidence Matching},
+  year          = {2026},
+  eprint        = {2611.40299},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.AI},
+  url           = {https://arxiv.org/abs/2611.40299}
+}</code></pre>
+        <p id="copy-status" class="copy-status" role="status"></p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="shell footer-inner"><a href="#top">Back to top</a></div>
+  </footer>
+  <script src="script.js" defer></script>
+</body>
+</html>
